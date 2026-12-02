@@ -144,7 +144,8 @@ Zmienne środowiskowe (`.env`):
   `health-agent-vps.tail8242a2.ts.net,127.0.0.1:8765,localhost:8765`.
 - `MCP_PORT` — port publikowany na `127.0.0.1` hosta (domyślnie 8765).
 - `TELEGRAM_CHAT_MODE` — `agents` (domyślnie: czat obsługują agenci tej
-  aplikacji) albo `openbot`.
+  aplikacji) albo `openbot`. W trybie `openbot` `ANTHROPIC_API_KEY` nie jest
+  potrzebny (`install.sh` go wtedy nie wymaga); tak działa VPS od 2026-12-02.
 
 Uruchomienie lokalne bez Dockera:
 

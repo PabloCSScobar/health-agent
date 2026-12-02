@@ -11,9 +11,10 @@ Historia decyzji i znalezisk technicznych: `scripts/README.md`.
 - [x] **Serwer MCP i przełącznik czatu (2026-11-12)** — usługa `mcp`
   (`mcp/server.py`, Bearer `MCP_TOKEN`) wystawia narzędzia danych dla agenta
   „Zdrowie” w OpenBot; `TELEGRAM_CHAT_MODE=openbot` wyłącza LLM w bocie.
-  - [ ] **Weryfikacja użytkownika:** wdrożyć na VPS, ustawić `MCP_TOKEN`,
-    wystawić `tailscale serve` na `/mcp`, podłączyć OpenBot, dopiero potem
-    przełączyć `TELEGRAM_CHAT_MODE=openbot`. Nie uruchomiono na prawdziwej bazie.
+  - [x] **Weryfikacja użytkownika:** MCP wdrożony na VPS i podłączony do Trenera
+    w OpenBot (laptop-openbot); 2026-12-02 VPS przełączony na
+    `TELEGRAM_CHAT_MODE=openbot`, `ANTHROPIC_API_KEY` usunięty z `.env`
+    (użytkownik nie używa czatu na Telegramie; przypomnienia z przyciskami zostają).
 
 Pakiet jest zaimplementowany i pokryty testami (`56f46c4`, `374eb44`,
 `c68087b`), ale poniższe punkty wymagają wdrożenia aktualnych commitów na VPS

@@ -82,7 +82,11 @@ if [[ -z "$(env_value WEBHOOK_SHARED_SECRET)" ]]; then
     echo "Wygenerowano WEBHOOK_SHARED_SECRET; wpisz tę samą wartość w aplikacji telefonu."
 fi
 
-required=(POSTGRES_PASSWORD DATABASE_URL ANTHROPIC_API_KEY INTERVALS_API_KEY INTERVALS_ATHLETE_ID TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID WEBHOOK_SHARED_SECRET)
+required=(POSTGRES_PASSWORD DATABASE_URL INTERVALS_API_KEY INTERVALS_ATHLETE_ID TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID WEBHOOK_SHARED_SECRET)
+# TELEGRAM_CHAT_MODE=openbot: no LLM anywhere in the app (chat moved to OpenBot), so no Anthropic key is needed.
+if [[ "$(env_value TELEGRAM_CHAT_MODE)" != openbot ]]; then
+    required+=(ANTHROPIC_API_KEY)
+fi
 if [[ "$install_mode" == production ]]; then
     required+=(DASHBOARD_PASSWORD_HASH)
 fi
