@@ -34,8 +34,9 @@ async def lifespan(app: FastAPI):
         scheduler = build_scheduler()
         scheduler.start()
         logger.info(
-            "Scheduler wystartował (środowisko=%s, polling Intervals.icu co godzinę)",
+            "Scheduler wystartował (środowisko=%s, polling Intervals.icu co %d min)",
             settings.app_env,
+            settings.intervals_poll_minutes,
         )
     else:
         logger.info("Scheduler wyłączony (środowisko=%s)", settings.app_env)
