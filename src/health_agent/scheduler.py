@@ -31,8 +31,6 @@ logger = logging.getLogger("health_agent.scheduler")
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-POLL_INTERVAL_MINUTES = 60
-
 
 def poll_intervals_icu() -> None:
     """Uruchom wspólny catch-up; błąd jednego cyklu nie zatrzymuje schedulera."""
@@ -47,8 +45,9 @@ def poll_intervals_icu() -> None:
                 result.oldest, result.newest,
             )
         logger.info(
-            "Intervals.icu poll OK (%s–%s): workouts=%d wellness_days=%d",
-            result.oldest, result.newest, result.workouts, result.wellness_days,
+            "Intervals.icu poll OK (%s–%s): workouts=%d new=%d wellness_days=%d",
+            result.oldest, result.newest, result.workouts, len(result.new_workouts),
+            result.wellness_days,
         )
     except Exception:
         logger.exception("Intervals.icu poll nieudany")
@@ -279,8 +278,8 @@ def build_scheduler() -> BackgroundScheduler:
     scheduler.add_job(
         poll_intervals_icu,
         "interval",
-        minutes=POLL_INTERVAL_MINUTES,
-        next_run_time=dt.datetime.now(dt.timezone.utc),  # od razu przy starcie, potem co godzinę
+        minutes=settings.intervals_poll_minutes,
+        next_run_time=dt.datetime.now(dt.timezone.utc),  # od razu przy starcie, potem co INTERVALS_POLL_MINUTES
         id="poll_intervals_icu",
     )
     if settings.backup_enabled:

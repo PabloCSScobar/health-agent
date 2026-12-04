@@ -199,6 +199,11 @@ Zdjęcia nigdy nie opuszczają lokalnej maszyny (nie lecą do API Anthropic).
 
 ## Niezawodność i dostęp
 
+- [x] Polling Intervals.icu co 15 min (było 60) i sygnał webhook do rutyny
+  OpenBota po nowym treningu (`channels/openbot_webhook.py`, 2026-12-04).
+- [ ] Wpisać na VPS `OPENBOT_WORKOUT_WEBHOOK_URL` i `..._SECRET` z rutyny
+  Trenera w OpenBot, sprawdzić pierwszy sygnał w logach API, potem Trener
+  wyłącza sprawdzanie co 30 min.
 - [x] Backfill luki w Intervals.icu po dłuższym przestoju - `ingest_state`
   + okno liczone od ostatniego syncu (2026-09-18, scripts/README.md).
 - [ ] **Suunto → Intervals.icu nie zawsze synchronizuje się automatycznie.**

@@ -7,8 +7,12 @@ odpowiedniej części, a plany utrzymuj w `TODO.md` i `PLAN.md`.
 ## Przepływ danych
 
 1. Intervals.icu (treningi i wellness z Suunto) jest odpytywane przez
-   `ingest/intervals.py`. Scheduler, Telegram `/sync` i CLI korzystają ze
-   wspólnej orkiestracji `ingest/sync.py`.
+   `ingest/intervals.py` (scheduler co `INTERVALS_POLL_MINUTES`, domyślnie
+   15 min). Scheduler, Telegram `/sync` i CLI korzystają ze wspólnej
+   orkiestracji `ingest/sync.py`. Treningi, których jeszcze nie było w bazie,
+   po commicie trafiają do `channels/openbot_webhook.py`: podpisane zdarzenie
+   `health_agent.workout.new` dla rutyny OpenBota (tylko treningi z 36 h,
+   delivery ID z ID treningów, więc ponowienie nie dubluje analizy).
 2. Telefon wysyła Health Connect do `api/app.py`, który przekazuje payload
    do `ingest/healthconnect.py`: skład ciała, żywienie i aktywność dzienna.
 3. Ingestory zapisują surowe payloady do audytu oraz upsertują dane

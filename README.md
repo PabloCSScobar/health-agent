@@ -75,7 +75,11 @@ Uzupełnij `.env` lokalnie. Pełny zestaw ustawień definiuje
   aktywne środowisko.
 - `SCHEDULER_ENABLED` — uruchamia scheduler wewnątrz API. Lokalnie domyślnie
   `false`, na VPS ustawiane przez `install.sh production` na `true`.
-- `INTERVALS_API_KEY`, `INTERVALS_ATHLETE_ID` — polling treningów i wellness.
+- `INTERVALS_API_KEY`, `INTERVALS_ATHLETE_ID` — polling treningów i wellness;
+  `INTERVALS_POLL_MINUTES` (domyślnie 15) ustala odstęp pollingu.
+- `OPENBOT_WORKOUT_WEBHOOK_URL`, `OPENBOT_WORKOUT_WEBHOOK_SECRET` — opcjonalny
+  sygnał do rutyny OpenBota (webhook, podpis HMAC-SHA256), gdy synchronizacja
+  znajdzie nowy trening z ostatnich 36 h. Puste = bez sygnału.
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — bot i dozwolony czat. Development
   i production muszą mieć osobne tokeny botów, jeśli działają równocześnie.
 - `WEBHOOK_SHARED_SECRET` — wspólna wartość z nagłówkiem `X-Webhook-Secret`

@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from health_agent.channels.openbot_webhook import notify_new_workouts
 from health_agent.db.models import IngestState
 from health_agent.db.session import get_session
 from health_agent.ingest.intervals import ingest_range
 from health_agent.time_utils import local_today
+
+logger = logging.getLogger("health_agent.sync")
 
 POLL_LOOKBACK_DAYS = 4
 POLL_MAX_BACKFILL_DAYS = 60
@@ -29,6 +33,7 @@ class IntervalsSyncResult:
     workouts: int = 0
     wellness_days: int = 0
     truncated: bool = False
+    new_workouts: tuple[dict, ...] = ()
 
 
 def _try_advisory_lock(session: Session) -> bool:
@@ -86,11 +91,25 @@ def sync_intervals(
         if not explicit_range:
             _mark_synced(session, newest)
 
-        return IntervalsSyncResult(
+        result = IntervalsSyncResult(
             status="ok",
             oldest=oldest,
             newest=newest,
             workouts=summary["workouts"],
             wellness_days=summary["wellness_days"],
             truncated=truncated,
+            new_workouts=tuple(summary.get("new_workouts", ())),
         )
+
+    # Po commicie: agent OpenBota czyta trening przez MCP, więc musi już być w bazie.
+    _notify_openbot(result.new_workouts)
+    return result
+
+
+def _notify_openbot(new_workouts: tuple[dict, ...]) -> None:
+    if not new_workouts:
+        return
+    try:
+        notify_new_workouts(new_workouts)
+    except Exception:  # sygnał jest dodatkiem; synchronizacja już się udała
+        logger.exception("Sygnał o nowym treningu do OpenBota nieudany")

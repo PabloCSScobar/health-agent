@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 
 import requests
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -136,9 +137,30 @@ def _upsert_wellness(session: Session, day_row: dict) -> None:
     session.execute(stmt)
 
 
+def new_activities(activities: list[dict], existing_ids: set[str]) -> list[dict]:
+    """Aktywności, których jeszcze nie ma w bazie (bez duplikatów w odpowiedzi)."""
+    seen = set(existing_ids)
+    fresh = []
+    for activity in activities:
+        external_id = activity.get("id")
+        if external_id and external_id not in seen:
+            seen.add(external_id)
+            fresh.append(activity)
+    return fresh
+
+
+def _existing_workout_ids(session: Session, activities: list[dict]) -> set[str]:
+    ids = [a["id"] for a in activities if a.get("id")]
+    if not ids:
+        return set()
+    stmt = select(Workout.external_id).where(Workout.source == SOURCE, Workout.external_id.in_(ids))
+    return set(session.scalars(stmt))
+
+
 def ingest_range(session: Session, oldest: dt.date, newest: dt.date) -> dict:
     activities = fetch_activities(oldest, newest)
     session.add(RawPayload(source="intervals_icu_activities", payload_json=activities))
+    fresh = new_activities(activities, _existing_workout_ids(session, activities))
     for activity in activities:
         _upsert_workout(session, activity)
 
@@ -157,4 +179,4 @@ def ingest_range(session: Session, oldest: dt.date, newest: dt.date) -> dict:
     mark_data_freshness(session, "sleep", SOURCE, newest, now)
     mark_data_freshness(session, "hrv", SOURCE, newest, now)
 
-    return {"workouts": len(activities), "wellness_days": len(wellness)}
+    return {"workouts": len(activities), "wellness_days": len(wellness), "new_workouts": fresh}

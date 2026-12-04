@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     # --- Intervals.icu ---
     intervals_api_key: str | None = None
     intervals_athlete_id: str | None = None
+    intervals_poll_minutes: int = 15
+    # Rutyna OpenBota uruchamiana webhookiem po nowym treningu
+    # (channels/openbot_webhook.py); puste = bez sygnału.
+    openbot_workout_webhook_url: str | None = None
+    openbot_workout_webhook_secret: str | None = None
 
     # --- Fitatu (ścieżka zapasowa) ---
     fitatu_bearer_token: str | None = None
